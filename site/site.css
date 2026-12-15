@@ -26,29 +26,42 @@
 
 body { margin: 0; }
 
-/* The same column as the site header's, so that the breadcrumbs, the tabs and
-   the page start at one left edge. */
+/* The site column, the same as the site header's, so that the breadcrumbs, the
+   tabs and the page start at one left edge. Its measurements come from
+   maj7.css: --maj7-page-width (the column's max width, gutters included,
+   hence border-box) and --maj7-page-gutter (its left and right padding). The
+   fallbacks are maj7.css's values. */
 .page {
-  max-width: 1536px;
+  box-sizing: border-box;
+  max-width: var(--maj7-page-width, 1536px);
   margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 48px);
+  padding: 0 var(--maj7-page-gutter, clamp(16px, 4vw, 48px));
 }
 
-/* The product's own tabs, under the site header's breadcrumbs. */
+/* The product's own tabs, under the site header's breadcrumbs: maj7.ch's
+   standard tab bar. A 1px rule spans the column; the current tab is in the
+   accent colour, with a 2px accent underline whose bottom edge sits on the
+   rule's (it covers the rule under the tab). */
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 1.4rem;
-  padding: 14px 0 12px;
-  border-bottom: 1px solid var(--line);
+  gap: 0 1.4rem;
+  padding: 14px 0 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 30%, transparent);
   font-family: var(--sans);
   font-size: 15px;
   line-height: 1.5;
   letter-spacing: 0.02em;
 }
-.tabs a { color: var(--text); text-decoration: none; }
+.tabs a {
+  margin-bottom: -1px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--text);
+  text-decoration: none;
+}
 .tabs a:hover { color: var(--ink); }
-.tabs a[aria-current="page"] { color: var(--accent); }
+.tabs a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); }
 
 .foot {
   margin: 0 0 32px;
