@@ -1,0 +1,188 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark"> <!-- no white flash before the CSS loads -->
+  <title>Settings · TRRS MIDI Pedal</title>
+  <!-- maj7.ch's colours, fonts and base styles, and its site header and footer;
+       full URLs, so that they also load on a copy served elsewhere (make serve) -->
+  <link rel="stylesheet" href="https://maj7.ch/maj7.css">
+  <script src="https://maj7.ch/maj7.js"></script>
+  <!-- the site's shared layout (site/site.css), then this page's own -->
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <maj7-header project="trrs-midi-pedal">
+    <a href="../">TRRS MIDI Pedal</a>
+    <a href="./" aria-current="page">Settings</a>
+  </maj7-header>
+
+  <div class="page">
+    <nav class="tabs" aria-label="TRRS MIDI Pedal">
+      <a href="../">Overview</a>
+      <a href="./" aria-current="page">Settings</a>
+    </nav>
+
+    <header class="status">
+      <h1>Settings</h1>
+      <div id="connection" class="pill off">Not connected</div>
+      <div id="pedal" class="pill off" hidden>No pedal</div>
+    </header>
+
+    <main>
+      <section id="setup" class="panel">
+        <p id="status">This page talks to the pedal interface over MIDI (Web MIDI with SysEx).</p>
+        <p id="notice" class="notice" role="status" hidden></p>
+        <div class="row">
+          <button id="connect" type="button">Connect</button>
+          <label id="port-picker" hidden>Device
+            <select id="ports"></select>
+          </label>
+        </div>
+        <div id="install" class="install" hidden>
+          <h2>Installing the pedal firmware</h2>
+          <p>Trinkey plugged in but not found? Then it runs other firmware, such as Adafruit’s
+            factory test that new boards come with. Install the pedal firmware once by hand; after
+            that, updates install from this page.</p>
+          <ol>
+            <li>Start the Trinkey’s bootloader: double-tap its reset button.
+              <span id="bootloader-step" hidden>Or let this page do it:
+                <button id="bootloader" type="button" class="secondary">Start the bootloader…</button>
+                and pick the Trinkey in the list your browser shows.</span></li>
+            <li>A drive called <code>TRINKEYBOOT</code> appears. Drag
+              <a class="uf2-link" download>trrs-midi-pedal.uf2</a> onto it.</li>
+            <li>The Trinkey restarts as “TRRS MIDI Pedal”, and this page connects to it. macOS may
+              warn that the disk was not ejected properly; that is harmless.</li>
+          </ol>
+        </div>
+        <p class="hint" id="browser-hint">
+          Works in Chrome, Edge and Firefox. Allow MIDI access with “system exclusive messages”
+          when the browser asks. Settings are stored on the device itself.
+        </p>
+      </section>
+
+      <section id="device" hidden>
+        <div class="panel global">
+          <label>Status LED
+            <input id="led" type="range" min="0" max="100" step="5">
+            <output id="led-value"></output>
+          </label>
+          <label class="check" title="Only send while a pedal is detected; release everything when it is unplugged.">
+            <input id="detect" type="checkbox"> Plug detection
+          </label>
+          <span class="spacer"></span>
+          <span id="firmware" class="hint"></span>
+          <button id="defaults" type="button" class="secondary">Reset to defaults…</button>
+        </div>
+
+        <div id="inputs" class="cards"></div>
+
+        <div class="panel">
+          <h2>MIDI from the device</h2>
+          <ol id="log" class="log"></ol>
+        </div>
+
+        <div class="panel firmware">
+          <h2>Firmware</h2>
+          <p id="fw-summary"></p>
+          <div class="row" id="fw-actions" hidden>
+            <button id="fw-install" type="button"></button>
+            <button id="fw-factory" type="button" class="secondary">Restore factory firmware…</button>
+          </div>
+          <div class="row" id="fw-progress" hidden>
+            <progress id="fw-bar" max="1" value="0"></progress>
+            <span id="fw-step" class="hint"></span>
+          </div>
+          <div id="fw-help" class="hint" hidden>
+            <p>Installing takes a few seconds over MIDI and keeps your settings. Should the board
+              lose power during the second the new firmware is being copied into place, it starts in
+              its bootloader instead: then drag <a class="uf2-link" download>trrs-midi-pedal.uf2</a>
+              onto the <code>TRINKEYBOOT</code> drive that appears.</p>
+            <p><strong>Restore factory firmware</strong> installs
+              <a id="fw-factory-source" target="_blank" rel="noopener">Adafruit’s factory test</a>, which
+              the board most likely came with. It turns the board into a USB keyboard (tip = Space,
+              ring 1 = Enter) and this page can no longer reach it. The page then shows how to
+              install the pedal firmware again.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      Source: <a href="https://github.com/maj7ch-pub/trrs_midi_pedal">github.com/maj7ch-pub/trrs_midi_pedal</a>
+    </footer>
+  </div>
+
+  <template id="card-template">
+    <article class="card">
+      <header>
+        <h2 class="name"></h2>
+        <span class="contact hint"></span>
+        <label class="check switch-label"><input class="f-en" type="checkbox"> Enabled</label>
+      </header>
+
+      <div class="meters">
+        <div class="meter-row" title="Electrical reading of the contact (0 = shorted to sleeve, 4095 = open)">
+          <span>Reading</span>
+          <div class="meter"><div class="bar raw"></div><div class="mark cal-lo"></div><div class="mark cal-hi"></div></div>
+          <output class="v-raw"></output>
+        </div>
+        <div class="meter-row" title="Value of the last Control Change sent">
+          <span>Output</span>
+          <div class="meter"><div class="bar out"></div></div>
+          <output class="v-out"></output>
+        </div>
+        <p class="detected hint"></p>
+      </div>
+
+      <div class="fields">
+        <label>Channel <select class="f-ch"></select></label>
+        <label>Controller <select class="f-cc"></select></label>
+        <label>Mode
+          <select class="f-mode" title="Auto treats the pedal as a switch until it rests half-way, then as continuous.">
+            <option value="auto">Auto</option>
+            <option value="switch">Switch (on/off)</option>
+            <option value="continuous">Continuous</option>
+          </select>
+        </label>
+        <label>Polarity
+          <select class="f-pol" title="Normal: pressing closes the contact. Inverted: pressing opens it. Auto learns it from the first press.">
+            <option value="auto">Auto (learned)</option>
+            <option value="normal">Normal</option>
+            <option value="inverted">Inverted</option>
+          </select>
+        </label>
+        <label>Released value <input class="f-lo" type="number" min="0" max="127"></label>
+        <label>Pressed value <input class="f-hi" type="number" min="0" max="127"></label>
+        <label>Travel
+          <select class="f-range">
+            <option value="auto">Learned</option>
+            <option value="cal">Calibrated</option>
+          </select>
+        </label>
+        <div class="cal-box">
+          <button class="cal-start secondary" type="button">Calibrate…</button>
+        </div>
+        <p class="cal-range hint"></p>
+      </div>
+
+      <div class="calibrating" hidden>
+        <p>Move the pedal slowly through its <strong>whole</strong> travel a couple of times, then press Done.</p>
+        <p class="hint">Seen so far: <span class="cal-seen"></span></p>
+        <div class="row">
+          <button class="cal-done" type="button">Done</button>
+          <button class="cal-cancel secondary" type="button">Cancel</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <div id="toast" role="status" hidden></div>
+
+  <maj7-footer></maj7-footer>
+</body>
+</html>

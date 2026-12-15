@@ -1,0 +1,15 @@
+# Secrets (GitHub token for publishing): never commit
+.envrc
+
+# Project-local toolchain (created by `make setup`)
+/.tools/
+/.arduino/
+
+# Build output
+/build/
+
+# OS / editor noise
+.DS_Store
+*.swp
+.vscode/
+.idea/

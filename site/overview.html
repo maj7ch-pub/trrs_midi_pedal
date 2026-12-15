@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- The overview page. tools/make_site.py puts README.md, as HTML, into <main>. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark"> <!-- no white flash before the CSS loads -->
+  <title>TRRS MIDI Pedal</title>
+  <meta name="description" content="Firmware that turns an Adafruit TRRS Trinkey into a USB-MIDI interface for sustain and expression pedals, set up from the browser.">
+  <!-- maj7.ch's colours, fonts and base styles, and its site header and footer -->
+  <link rel="stylesheet" href="https://maj7.ch/maj7.css">
+  <script src="https://maj7.ch/maj7.js"></script>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <maj7-header project="trrs-midi-pedal">
+    <a href="./" aria-current="page">TRRS MIDI Pedal</a>
+  </maj7-header>
+
+  <div class="page">
+    <nav class="tabs" aria-label="TRRS MIDI Pedal">
+      <a href="./" aria-current="page">Overview</a>
+      <a href="settings/">Settings</a>
+    </nav>
+
+    <main class="prose">
+{{README}}
+    </main>
+
+    <footer class="foot">
+      Source: <a href="https://github.com/maj7ch-pub/trrs_midi_pedal">github.com/maj7ch-pub/trrs_midi_pedal</a>
+    </footer>
+  </div>
+
+  <maj7-footer></maj7-footer>
+</body>
+</html>

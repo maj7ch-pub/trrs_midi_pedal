@@ -1,0 +1,295 @@
+/* SPDX-License-Identifier: MIT */
+/* The look comes from maj7.ch's shared stylesheet, https://maj7.ch/maj7.css,
+   which index.html links before this file: the dark base, the serif body font
+   and the --maj7-* colours. The page's column, the tabs and the footer line
+   come from the site's ../site.css (site/site.css in the repository), linked
+   in between. This file adds the page's own layout and components.
+   Every colour below is built from those variables, so brand updates reach the
+   page; only the two status colours (--ok, --warn) are the page's own. Prose is
+   set in the serif, controls and labels in the sans. */
+:root {
+  /* The maj7 variables under short names, each with one of the browser's own
+     colours as a fallback, so the page stays usable should maj7.css not load
+     (offline, or blocked). Never set the --maj7-* variables themselves. */
+  --bg: var(--maj7-bg, Canvas);
+  --bg-low: var(--maj7-bg-low, Canvas);
+  --ink: var(--maj7-ink, CanvasText);
+  --text: var(--maj7-text, CanvasText);
+  --muted: var(--maj7-muted, GrayText);
+  --accent: var(--maj7-accent, AccentColor);
+  --sans: var(--maj7-sans, system-ui, sans-serif);
+
+  --line: color-mix(in srgb, var(--muted) 22%, transparent);
+  --line-strong: color-mix(in srgb, var(--muted) 42%, transparent);
+  --ok: #6fcf97;
+  --warn: #f2b84b;
+  --ok-soft: color-mix(in srgb, var(--ok) 12%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, transparent);
+  --radius: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+/* The page's own header, under the site header and the tabs: the page's name
+   and the connection and pedal pills, then a hairline that warms towards the
+   accent, as on maj7.ch. The column (.page, in site.css) sets the width. */
+header.status {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 22px 0 18px;
+}
+header.status::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong) 55%,
+    color-mix(in srgb, var(--accent) 40%, var(--muted)));
+}
+
+h1 {
+  margin: 0 auto 0 0;
+  font-size: 1.7rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+}
+h2 { font-size: 1.2rem; font-weight: 400; margin: 0; }
+
+main {
+  padding: 22px 0 48px;
+  display: grid;
+  gap: 18px;
+}
+
+.panel, .card {
+  background: var(--bg-low);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+#device { display: grid; gap: 18px; }
+#setup { display: grid; gap: 12px; }
+#setup p { margin: 0; }
+#setup .row:not(:has(> :not([hidden]))) { display: none; }
+
+.panel.global {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.spacer { flex: 1; }
+
+/* Quiet secondary text: notes under controls, versions, the help. */
+.hint {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.85rem;
+}
+
+a:hover { text-decoration-color: var(--accent); }
+code { font-size: 0.9em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Status pills: a coloured dot, the text stays quiet. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 12px 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.pill.on::before { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.pill.off::before { background: var(--warn); }
+
+/* --- Controls --------------------------------------------------------------- */
+
+button {
+  font: inherit;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--text); border-color: var(--text); }
+button.secondary { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+button.secondary:hover:not(:disabled) { background: transparent; border-color: var(--muted); }
+button:disabled { opacity: 0.45; cursor: default; }
+
+select, input[type="number"] {
+  font: inherit;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  letter-spacing: normal;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  width: 100%;
+}
+input[type="checkbox"], input[type="range"] { accent-color: var(--ink); }
+
+label {
+  display: grid;
+  gap: 5px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+.global label:first-child { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+output { font-family: var(--sans); font-variant-numeric: tabular-nums; letter-spacing: normal; }
+
+/* --- Input cards ------------------------------------------------------------ */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  transition: border-color 0.1s, box-shadow 0.1s;
+}
+.card > header { display: flex; align-items: baseline; gap: 10px; }
+.card > header h2 { font-size: 1.35rem; }
+.card > header .contact { letter-spacing: 0.04em; }
+.card > header .switch-label { margin-left: auto; }
+/* The input is sending right now: the accent, with a faint glow. */
+.card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.card.disabled .meters, .card.disabled .fields { opacity: 0.45; }
+
+.meters { display: grid; gap: 7px; }
+.meter-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+.meter-row output { text-align: right; color: var(--ink); }
+.meter {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.bar { height: 100%; width: 0; }
+.bar.raw { background: color-mix(in srgb, var(--muted) 55%, transparent); }
+.bar.out { background: var(--accent); }
+.mark { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: var(--ink); }
+.detected { margin: 2px 0 0; min-height: 1.4em; }
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+}
+.cal-box { display: flex; align-items: end; }
+.cal-box button { width: 100%; }
+.cal-range { grid-column: 1 / -1; margin: -4px 0 0; }
+
+.calibrating {
+  border: 1px dashed var(--muted);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.calibrating p { margin: 0 0 8px; }
+
+#device.stale { opacity: 0.55; pointer-events: none; }
+
+/* --- Messages, firmware, installing --------------------------------------- */
+
+.notice {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+}
+.notice.ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+.notice.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+
+.firmware { display: grid; gap: 12px; }
+.firmware p { margin: 0; }
+#fw-help { display: grid; gap: 6px; }
+#fw-bar { width: min(320px, 100%); height: 10px; accent-color: var(--accent); }
+
+.install { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+.install ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.install button { margin: 2px 4px; }
+
+.log {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+  font: 0.85rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+}
+.log:empty::before { content: "Press the pedal: the Control Change messages it sends show up here."; }
+
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--warn);
+  color: var(--bg);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  padding: 10px 18px;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+[hidden] { display: none !important; }
