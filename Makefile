@@ -50,6 +50,18 @@ export ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS := https://adafruit.github.io/ardui
 export ARDUINO_BUILD_CACHE_PATH := $(CURDIR)/.arduino/cache
 export ARDUINO_UPDATER_ENABLE_NOTIFICATION := false
 
+# Keep this machine's paths out of the firmware. The core's assert()s (in
+# SPI.cpp, for one) put __FILE__ into the image, and arduino-cli compiles
+# from absolute paths, so without this the image would hold the checkout's
+# path. The second map is for a checkout whose .arduino links to another's:
+# arduino-cli then compiles from the link's target. Recursive (=), so that
+# .arduino is looked up when a build runs, after `make setup`.
+ARDUINO_REAL = $(realpath $(CURDIR)/.arduino)
+PATH_MAP = -fmacro-prefix-map=$(CURDIR)/= $(if $(ARDUINO_REAL),-fmacro-prefix-map=$(ARDUINO_REAL)/=.arduino/)
+BUILD_PROPERTIES = --build-property "compiler.c.extra_flags=$(PATH_MAP)" \
+	--build-property "compiler.cpp.extra_flags=$(PATH_MAP)" \
+	--build-property "compiler.S.extra_flags=$(PATH_MAP)"
+
 # Serial port of the Trinkey (auto-detected by USB vendor id 0x239A unless given).
 PORT ?= $(shell $(ARDUINO_CLI) board list --format json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin); ports=[p["port"]["address"] for p in d.get("detected_ports",[]) if p["port"].get("properties",{}).get("vid","").lower()=="0x239a"]; print(ports[0] if ports else "")' 2>/dev/null)
 
@@ -69,7 +81,7 @@ $(SITE_DEPS):
 	touch $@
 
 build: $(ARDUINO_CLI)
-	$(ARDUINO_CLI) compile --fqbn $(FQBN) --warnings all \
+	$(ARDUINO_CLI) compile --fqbn $(FQBN) --warnings all $(BUILD_PROPERTIES) \
 		--build-path $(CURDIR)/.arduino/build --output-dir $(BUILD_DIR) $(SKETCH)
 	python3 tools/bin2uf2.py $(BUILD_DIR)/trrs_midi_pedal.ino.bin $(BUILD_DIR)/trrs-midi-pedal.uf2
 
@@ -89,7 +101,7 @@ $(FACTORY_USER)/.libraries: Makefile | $(ARDUINO_CLI)
 	echo $(FACTORY_LIBS) > $@
 
 factory: $(FACTORY_USER)/.libraries
-	ARDUINO_DIRECTORIES_USER=$(FACTORY_USER) $(ARDUINO_CLI) compile --fqbn $(FQBN) \
+	ARDUINO_DIRECTORIES_USER=$(FACTORY_USER) $(ARDUINO_CLI) compile --fqbn $(FQBN) $(BUILD_PROPERTIES) \
 		--build-path $(CURDIR)/.arduino/factory-build --output-dir $(BUILD_DIR)/factory $(FACTORY_SKETCH)
 	python3 tools/bin2uf2.py $(FACTORY_BIN) $(BUILD_DIR)/factory/adafruit-factory-test.uf2
 
